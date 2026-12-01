@@ -1,0 +1,62 @@
+import { error } from "console";
+import { loginUser, registerUser, verificationEmailToken } from "../services/auth.service.js";
+import { generateAccessToken } from "../utils/jwt.js";
+
+export const register = async (req, res, next) => {
+  try {
+    const { name, username, email, password } = req.body;
+
+    //Calling the auth.service.js
+    const user = await registerUser({name, username, email, password});
+
+    return res.status(201).json({
+      success: true,
+      message: "Registration successful. Please check your email to verify your account.",
+      user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const login = async (req, res, next)=>{
+  try{
+    const {email,password} = req.body;
+
+    //Calling the auth.service.js
+    const user = await loginUser({email, password});
+
+    const token = generateAccessToken(user);
+
+    res.cookie("accessToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+
+    
+    });
+      return res.status(200).json({
+        success: true,
+        message:"Welcome back! You've login sucessfully.",
+        user,
+      });
+  }catch(error){
+    next(error);
+  }
+}  
+
+export const veryEmail = async (req,res,next)=>{
+  try{
+    const {token} = req.query
+  const user = await verificationEmailToken(token);
+
+  return res.status(200).json({
+    success: true,
+    message: "Email verified successfully.",
+    user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
