@@ -60,3 +60,18 @@ export const veryEmail = async (req,res,next)=>{
     next(error);
   }
 };
+
+export const resendVerification = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+
+    await resendVerificationEmail(email);
+
+    return res.status(200).json({
+      success: true,
+      message: "If an account exists with this email, a verification email has been sent.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
