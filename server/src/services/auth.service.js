@@ -171,3 +171,42 @@ export const loginUser = async ({email, password})=>{
      }
 
  };
+
+// resendVerificationEmail
+export const resendVerificationEmail = async (email) => {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const user = await findOne({ email: normalizedEmail });
+
+  // Not reveling is email exist
+
+  if (!user) {
+    return;
+  }
+
+  if (isEmailVerified) {
+    const error = new Error("Email is already verified.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Generate a NEW token every time
+
+  const { rawToken, hashedToken } = generateSecureToken();
+
+  // replacing the old token 
+
+  user.emailVerificationToken = hashedToken;
+
+  // New token expires in 5 minutes
+
+  user.emailVerificationExpires = new Date(Date.now() + 5 * 60 * 1000);
+
+  await user.save();
+
+  // create verification url
+
+  const verificationUrl = `${process.env.CLIENT_URL}/verifiy-email?token=${encodeURIComponent(rawToken)}`;
+
+  await sendVerificationEmail({ email: user.email, name: user.name, verificationUrl });
+};
