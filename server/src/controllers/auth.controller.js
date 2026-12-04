@@ -1,4 +1,3 @@
-import { error } from "console";
 import { loginUser, registerUser, resendVerificationEmail, verificationEmailToken } from "../services/auth.service.js";
 import { generateAccessToken } from "../utils/jwt.js";
 
@@ -74,4 +73,20 @@ export const resendVerification = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+export const logout = async(req, res, next)=>{
+  try{
+    res.clearCookie("accessToken",{
+      httpOnly : true,
+      secure : process.env.NODE_ENV ==="production",
+      sameSite : process.env.NODE_ENV ==="production" ? "non" : "lax",
+    });
+    return res.status(200).json({
+      success : true,
+      message : "Logout sucessfully.",
+    });
+  } catch(error) {
+      next (error);
+    }
 };
