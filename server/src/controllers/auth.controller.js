@@ -90,3 +90,18 @@ export const logout = async(req, res, next)=>{
       next (error);
     }
 };
+
+export const sendResetPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+
+    await requestPasswordReset(email);
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset email has been sent.",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
