@@ -1,5 +1,5 @@
 import express from 'express';
-import { login, logout, register, resendVerification, veryEmail } from '../controllers/auth.controller.js';
+import { login, logout, register, resendVerification, sendResetPassword, veryEmail } from '../controllers/auth.controller.js';
 
 const router = express.Router();
 
@@ -8,5 +8,7 @@ router.post("/login", login);
 router.get("/verify-email", veryEmail);
 router.post("/resend-verification", resendVerification);
 router.post("/logout", logout);
+
+router.post("/forgot-password", sendResetPassword);
 
 export default router;

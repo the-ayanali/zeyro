@@ -1,7 +1,7 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import { generateSecureToken, hashToken } from "../utils/verificationToken.js";
-import { sendVerificationEmail } from "./email.service.js";
+import { sendPasswordResetEmail, sendVerificationEmail } from "./email.service.js";
 
 // RegisterUser Service
 export const registerUser = async ({ name, username, email, password }) => {
@@ -210,3 +210,39 @@ export const resendVerificationEmail = async (email) => {
 
   await sendVerificationEmail({ email: user.email, name: user.name, verificationUrl });
 };
+
+//RequestPasswordReset 
+
+export const requestPasswordReset = async (email) =>{
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const user = await User.findOne({email:normalizedEmail});
+
+  // Not reveling user 
+
+  if(!user){
+    return ;
+  }
+
+  if (user.isDeleted || user.deletedAt) {
+    const error = new Error("This account is inactive or deleted.");
+    error.statusCode = 403;
+    throw error;}
+
+ // Generate a NEW token every time
+
+  const {rawToken, hashedToken} = generateSecureToken();
+
+  //Adding passwordResetToken
+  user.passwordResetToken = hashedToken;
+
+  // New token expires in 5 minutes
+  user.passwordResetExpires = new Date(Date.now() + 5 * 60 * 1000);
+
+  await user.save();
+
+  // Create verification URL
+  const resetUrl =`${process.env.CLIENT_URL}/reset-password?token=${encodeURIComponent(rawToken)}`;
+
+  await sendPasswordResetEmail({email: user.email, name: user.name, resetUrl})
+}

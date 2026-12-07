@@ -1,4 +1,4 @@
-import { loginUser, registerUser, resendVerificationEmail, verificationEmailToken } from "../services/auth.service.js";
+import { loginUser, registerUser, requestPasswordReset, resendVerificationEmail, verificationEmailToken } from "../services/auth.service.js";
 import { generateAccessToken } from "../utils/jwt.js";
 
 export const register = async (req, res, next) => {
