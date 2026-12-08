@@ -105,3 +105,19 @@ export const sendResetPassword = async (req, res, next) => {
     next(error);
   }
 }
+
+export const resetPassword = async (req, res, next) => {
+  try {
+    const {token, password} = req.body;
+
+    const user = await resetPasswordService(token, password);
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset successfully.",
+      user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
