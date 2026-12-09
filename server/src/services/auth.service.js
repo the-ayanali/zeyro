@@ -246,3 +246,57 @@ export const requestPasswordReset = async (email) =>{
 
   await sendPasswordResetEmail({email: user.email, name: user.name, resetUrl})
 }
+
+
+// ResetPassword
+export const resetPasswordService = async (token, newPassword) => {
+  if (!token || !newPassword) {
+    const error = new Error("Token and new password are required.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (newPassword.length < 8) {
+    const error = new Error("Password must be at least 8 characters long.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Hash the token received from the frontend
+  const hashedToken = hashToken(token);
+
+  // Find user with matching token that has not expired
+  const user = await User.findOne({
+    passwordResetToken: hashedToken,
+    passwordResetExpires: {$gt: new Date(),},
+  });
+
+  if (!user) {
+    const error = new Error("Invalid or expired password reset link.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (!user.isDeleted || user.deletedAt) {
+    const error = new Error("This account is inactive or deleted.");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  // Hash the new password
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+
+  // Update password
+  user.passwordHash = passwordHash;
+
+  // Invalidate reset token
+  user.passwordResetToken = null;
+  user.passwordResetExpires = null;
+
+  await user.save();
+
+  return {
+    id: user._id,
+    email: user.email,
+  };
+};
