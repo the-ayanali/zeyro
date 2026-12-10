@@ -11,4 +11,5 @@ router.post("/logout", logout);
 
 router.post("/forgot-password", sendResetPassword);
 
+router.post("/reset-password", resetPassword);
 export default router;
