@@ -277,7 +277,7 @@ export const resetPasswordService = async (token, newPassword) => {
     throw error;
   }
 
-  if (!user.isDeleted || user.deletedAt) {
+  if (user.isDeleted || user.deletedAt) {
     const error = new Error("This account is inactive or deleted.");
     error.statusCode = 403;
     throw error;
